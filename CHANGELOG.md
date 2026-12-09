@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.3.0] - 2026-12-09
+
+### Added
+- Three times as many English cards: 6,365 (was 2,021), as many as in
+  French, with every theme at least doubled (animals 435, arts 462,
+  fiction 417, food 611, history 361, inventions 453, kids 436, monuments
+  361, music 523, myth 352, places 520, science 464, screen 457, sport
+  513). The no-repeat history (7,000 cards) already covers them.
+
+### Removed
+- Owner's content rule (2026-12-09): no character, film, series or product
+  still under copyright or trademark, in both languages (superheroes, Disney
+  and Pixar, Star Wars, Harry Potter, Tolkien, Narnia, Roald Dahl, Dr Seuss,
+  Peanuts, Garfield, Muppets, Looney Tunes, Smurfs, Tintin, Asterix, Lucky
+  Luke, Le Petit Prince, video-game heroes, copyrighted films and TV shows,
+  brand toys and foods...), and Guy Fawkes and Emperor Hirohito. Public-domain
+  tales, myths and classics (Sherlock Holmes, Alice, Peter Pan, Oz, the
+  Jungle Book, Winnie-the-Pooh's 1926 names) and real people stay. About 300
+  public-domain or generic cards per language replace part of them: English
+  5,877 cards (fiction 272, screen 300, animals 262, kids 426), French 5,925
+  (fiction 293, screen 259, animals 285, kids 545). Decks dealt from the same
+  seed differ from before.
+
+### Changed
+- Picks up game-common 1.25.0: board zoom with clue bands on every side,
+  board refreshes through the screen.
+
+
 ## [1.2.9] - 2026-12-09
 
 ### Changed
