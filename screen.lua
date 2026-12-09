@@ -34,6 +34,7 @@ end
 local MenuHelper = require("menu_helper")
 local ScreenBase = require("screen_base")
 local SeenHistory = require("seen_history")
+local Timer      = require("timer")
 local Game       = lrequire("game")
 local W          = lrequire("widgets")
 
@@ -183,14 +184,22 @@ end
 -- Timer
 -- ---------------------------------------------------------------------------
 
+-- The countdown reads a game-common Timer (paused while the reader sleeps)
+-- instead of taking one second off per tick: a tick runs late when a repaint
+-- is slow, and the turn used to last longer than announced.
 function ThreeRoundsScreen:_startCountdown()
-    self._tick_gen = (self._tick_gen or 0) + 1
+    self:_stopCountdown()
     local gen = self._tick_gen
+    self._clock = Timer:new()
+    self._clock:start()
+    self._clock_base = self.time_left or 0
     self:schedule(1, function() self:_onTick(gen) end)
 end
 
 function ThreeRoundsScreen:_stopCountdown()
     self._tick_gen = (self._tick_gen or 0) + 1
+    if self._clock then self._clock:stop() end
+    self._clock = nil
 end
 
 function ThreeRoundsScreen:_timerText()
@@ -199,18 +208,19 @@ function ThreeRoundsScreen:_timerText()
 end
 
 function ThreeRoundsScreen:_onTick(gen)
-    if gen ~= self._tick_gen or self.game.phase ~= "turn" then return end
-    self.time_left = math.max(0, (self.time_left or 0) - 1)
+    if gen ~= self._tick_gen or self.game.phase ~= "turn" or not self._clock then return end
+    self.time_left = math.max(0, self._clock_base - math.floor(self._clock:getElapsed()))
     if self.time_left <= 0 then
         self:onTimeUp()
         return
     end
-    -- Only the timer changes: refresh just its frame.
+    -- Only the timer changes: repaint just its frame (fixed size).
     if self.timer_widget then
-        self.timer_widget:setText(self:_timerText())
-        UIManager:setDirty(self, function()
-            return "fast", self.timer_frame and self.timer_frame.dimen or self.dimen
-        end)
+        local text = self:_timerText()
+        if text ~= self.timer_widget.text then
+            self.timer_widget:setText(text)
+            self:repaintPart(self.timer_frame)
+        end
     end
     self:schedule(1, function() self:_onTick(gen) end)
 end
@@ -343,8 +353,8 @@ end
 -- Renames the teams in place (scores kept); extra lines are ignored.
 function ThreeRoundsScreen:applyTeamNames(text)
     local names = {}
-    for line in (text .. "\n"):gmatch("(.-)\n") do
-        line = line:gsub("^%s+", ""):gsub("%s+$", "")
+    for raw in (text .. "\n"):gmatch("(.-)\n") do
+        local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
         if line ~= "" then names[#names + 1] = line end
     end
     local saved = self.plugin:getSetting("team_names", {})
